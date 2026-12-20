@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' version '8.10.1' }
+def bundleCert = tasks.register('bundleCert',Copy) {
+    from rootProject.file('private/cert.pem')
+    into layout.buildDirectory.dir('generated/trust/raw')
+}
+android {
+    namespace 'local.pixellink'
+    compileSdk 35
+    sourceSets.main.res.srcDir layout.buildDirectory.dir('generated/trust')
+    defaultConfig {
+        applicationId 'local.pixellink'
+        minSdk 31
+        targetSdk 35
+        versionCode 3
+        versionName "1.2"
+        resValue 'string', 'default_endpoint', providers.gradleProperty('pixelLinkServer').getOrElse('desk.local')
+    }
+}
+// Keep local upgrades compatible with the originally installed development build.
+android.buildTypes.release {
+    signingConfig android.signingConfigs.debug
+    debuggable false
+}
+preBuild.dependsOn(bundleCert)
